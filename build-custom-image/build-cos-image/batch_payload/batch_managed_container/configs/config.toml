@@ -1,0 +1,19 @@
+version = 2
+[plugins."io.containerd.grpc.v1.cri"]
+  sandbox_image = "k8s.gcr.io/pause:3.5"
+[plugins."io.containerd.grpc.v1.cri".containerd]
+  snapshotter = "gcfs"
+  disable_snapshot_annotations = false
+  default_runtime_name = "runc"
+[plugins."io.containerd.grpc.v1.cri".containerd.runtimes.runc]
+  runtime_type = "io.containerd.runc.v2"
+[plugins."io.containerd.grpc.v1.cri".containerd.runtimes.runc.options]
+  SystemdCgroup = false # Use cgroupfs to match the directory structure and agent
+[plugins."io.containerd.grpc.v1.cri".cni]
+  bin_dir = "/var/lib/google/cni/bin"
+  conf_dir = "/var/lib/google/etc/cni/net.d"
+  conf_template = ""
+[proxy_plugins]
+[proxy_plugins.gcfs]
+  type = "snapshot"
+  address = "/run/containerd-gcfs-grpc/containerd-gcfs-grpc.sock"

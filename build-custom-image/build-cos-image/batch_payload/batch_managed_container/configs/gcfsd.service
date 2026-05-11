@@ -1,0 +1,36 @@
+# Systemd configuration for Google Container File System service
+[Unit]
+Description=Google Container File System service
+After=network.target
+
+[Service]
+User=root
+Group=googlebatch
+Type=simple
+
+# More aggressive Go garbage collection setting (go/fast/19).
+Environment=GOGC=10
+ExecStartPre=-/bin/umount -v /run/gcfsd/mnt/
+ExecStartPre=-/bin/mkdir -p /run/gcfsd/mnt
+# prod config
+ExecStartPre=/bin/mkdir -p /var/lib/containerd/io.containerd.snapshotter.v1.gcfs/snapshotter/layers
+ExecStartPre=/bin/mkdir -p /var/lib/containerd/io.containerd.snapshotter.v1.gcfs/gcfsd
+# start
+ExecStart=/var/lib/google/gcfsd \
+  --mount_point=/run/gcfsd/mnt \
+  --metrics_flavor="" \
+  --client_name=google_batch \
+  --log_level=info \
+  --max_content_cache_size_mb=721 \
+  --max_large_files_cache_size_mb=721 \
+  --event_reporter_type=none \  --layer_cache_dir=/var/lib/containerd/io.containerd.snapshotter.v1.gcfs/snapshotter/layers \
+  --images_in_use_db_path=/var/lib/containerd/io.containerd.snapshotter.v1.gcfs/gcfsd/images_in_use.db
+
+ExecStop=/bin/umount /run/gcfsd/mnt
+RuntimeDirectory=gcfsd
+StateDirectory=gcfsd
+# Higher process scheduling priority
+Nice=-20
+
+[Install]
+WantedBy=multi-user.target

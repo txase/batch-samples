@@ -37,6 +37,18 @@ function install_agent() {
   fi
 }
 
+function install_batch_managed_container_support() {
+  if [[ -d batch_payload ]]; then
+    mkdir -p "$HOST_PATH"
+    cp -a batch_payload/batch "$HOST_PATH"/
+    cp -a batch_payload/batch_managed_container "$HOST_PATH"/
+    chmod -R a+rX "$HOST_PATH"/batch "$HOST_PATH"/batch_managed_container
+    find "$HOST_PATH"/batch_managed_container -type f -name "*.sh" -exec chmod a+x {} \;
+    test -f "$HOST_PATH"/batch/batch_image_version.txt || exit_error "batch image version marker missing."
+    test -x "$HOST_PATH"/batch_managed_container/run/run_batch_managed_containers.sh || exit_error "Batch managed container runner missing."
+  fi
+}
+
 function install_gpu_driver() {
   if [[ "$install_gpu_packages" = "true" ]]; then
     cos-extensions install gpu -- -version=latest || exit_error "gpu driver installation failed."
@@ -52,6 +64,8 @@ function main() {
   # Install Cloud Batch Agent.
   # Pre-installing Cloud Batch Agent is required for Batch jobs with Container-Optimized OS based images.
   install_agent
+  # Install Batch managed-container support files from the Google-managed Batch COS image.
+  install_batch_managed_container_support
   # Install GPU driver.
   install_gpu_driver
 }

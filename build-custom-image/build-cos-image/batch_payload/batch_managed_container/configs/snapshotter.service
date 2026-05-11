@@ -1,0 +1,20 @@
+# Systemd configuration for Google Container File System snapshotter
+[Unit]
+Description=GCFS snapshotter
+After=network.target
+Before=containerd.service
+
+[Service]
+User=root
+Group=googlebatch
+Environment=HOME=/root
+ExecStart=/var/lib/google/containerd-gcfs-grpc \
+    --log-level=info \
+    --kubeconfig "" \
+    --config=/etc/containerd-gcfs-grpc/config.toml
+
+Restart=always
+RestartSec=1
+
+[Install]
+WantedBy=multi-user.target
