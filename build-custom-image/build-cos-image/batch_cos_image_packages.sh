@@ -28,7 +28,7 @@ function install_agent() {
     toolbox echo "deb https://us-central1-apt.pkg.dev/projects/cloud-batch-content cloud-batch-deb main" | tee "$TOOLBOX_PATH"/etc/apt/sources.list.d/google-cloud-batch-agent.list
     toolbox bash -c 'curl https://us-central1-apt.pkg.dev/doc/repo-signing-key.gpg | apt-key add -'
     toolbox apt-get update
-    BATCH_AGENT_VERSION=$(toolbox gcloud artifacts versions list --repository=cloud-batch-deb --package=cloud-batch-agent --location=us-central1 --project=cloud-batch-content --sort-by="CREATE_TIME" --format="value(VERSION)" | tail -1 | tr -d '\r')
+    BATCH_AGENT_VERSION="20260415.00.p00-0"
     toolbox apt-get install -y cloud-batch-agent="$BATCH_AGENT_VERSION"
     cp "$TOOLBOX_PATH"/usr/bin/cloud-batch-agent "$HOST_PATH"/agent
     chmod a+x "$HOST_PATH"/agent
