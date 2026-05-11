@@ -24,9 +24,6 @@ substitutions:
   _DISK_SIZE: "30"
   # Zone for your image building VM.
   _ZONE: "us-central1-b"
-  # GPU Type for your image building VM.
-  # Any type inside `gcloud compute accelerator-types list` is acceptable.
-  _GPU_TYPE: "nvidia-tesla-t4"
   # -----------------------------------------------------------
   # Below are the Boolean flags for Batch required package installation.
   # The Boolean flag indicating whether to install the GCSFuse in this image.
@@ -59,7 +56,6 @@ steps:
          '-zone=${_ZONE}',
          '-project=$PROJECT_ID',
          '-machine-type=${_MACHINE_TYPE}',
-         '-gpu-type=${_GPU_TYPE}',
          '-image-name=${_IMAGE_NAME}',
          '-image-family=${_IMAGE_FAMILY}',
          '-image-project=$PROJECT_ID',
